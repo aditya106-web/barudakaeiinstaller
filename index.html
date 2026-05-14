@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EBOL - Electric Basic Layout</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; 
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .navy-bg { background-color: #1e293b; }
+        .yellow-text { color: #fbbf24; }
+        .yellow-bg { background-color: #fbbf24; }
+        
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(251, 191, 36, 0.1);
+        }
+
+        .folder-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .folder-card:hover {
+            transform: translateY(-5px);
+            background: rgba(251, 191, 36, 0.1);
+            border-color: #fbbf24;
+        }
+
+        .btn-primary {
+            background-color: #fbbf24;
+            color: #0f172a;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #f59e0b;
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+        }
+
+        .loader {
+            border: 3px solid #1e293b;
+            border-top: 3px solid #fbbf24;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #fbbf24; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div id="app" class="flex flex-col min-h-screen">
+        
+        <!-- LOGIN SCREEN -->
+        <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 px-4">
+            <div class="max-w-md w-full glass p-10 rounded-[2rem] shadow-2xl text-center border-t-8 border-yellow-500">
+                <div class="mb-6 flex justify-center">
+                    <div class="w-24 h-24 yellow-bg rounded-3xl flex items-center justify-center shadow-2xl rotate-3">
+                        <i class="fas fa-bolt text-5xl text-slate-900"></i>
+                    </div>
+                </div>
+                <h1 class="text-5xl font-black tracking-tighter yellow-text">EBOL</h1>
+                <p class="text-[10px] uppercase tracking-[0.3em] opacity-60 mb-10 font-bold">Electric Basic Layout</p>
+                
+                <div class="space-y-4">
+                    <div class="text-left">
+                        <label class="block text-[10px] font-bold mb-2 opacity-50 uppercase tracking-widest">User ID</label>
+                        <input type="text" id="login-id" class="w-full px-5 py-4 rounded-2xl bg-slate-800/50 border border-slate-700 focus:border-yellow-400 outline-none text-white transition-all" placeholder="ID Pegawai">
+                    </div>
+                    <div class="text-left">
+                        <label class="block text-[10px] font-bold mb-2 opacity-50 uppercase tracking-widest">Password</label>
+                        <input type="password" id="login-pw" class="w-full px-5 py-4 rounded-2xl bg-slate-800/50 border border-slate-700 focus:border-yellow-400 outline-none text-white transition-all" placeholder="Password">
+                    </div>
+                    <button onclick="handleLogin()" class="w-full btn-primary py-5 rounded-2xl mt-6 shadow-xl text-lg uppercase tracking-wider">
+                        Masuk Sistem
+                    </button>
+                    <p id="login-error" class="text-red-400 text-sm mt-4 hidden font-medium italic"><i class="fas fa-circle-exclamation mr-1"></i> ID atau Password salah!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN DASHBOARD -->
+        <div id="main-content" class="hidden flex-1 flex flex-col">
+            <!-- NAVBAR -->
+            <nav class="glass sticky top-0 z-40 px-6 py-4 flex items-center justify-between border-b border-yellow-500/20">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 yellow-bg rounded-xl flex items-center justify-center">
+                        <i class="fas fa-bolt text-slate-900 text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-black text-2xl yellow-text leading-none tracking-tighter">EBOL</h2>
+                        <span class="text-[9px] uppercase font-bold opacity-60 tracking-widest">Electric Basic Layout</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="hidden md:flex flex-col items-end">
+                        <span id="user-display" class="text-sm font-black text-yellow-400">User: -</span>
+                        <span class="text-[9px] opacity-50 uppercase font-bold">Authorized Access</span>
+                    </div>
+                    <button onclick="handleLogout()" class="w-12 h-12 rounded-2xl bg-slate-800/80 hover:bg-red-600/20 text-red-400 transition-all border border-slate-700 flex items-center justify-center">
+                        <i class="fas fa-power-off text-lg"></i>
+                    </button>
+                </div>
+            </nav>
+
+            <main class="p-4 md:p-8 space-y-8 max-w-7xl mx-auto w-full">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                    <div>
+                        <div id="breadcrumb" class="flex items-center gap-2 text-[10px] uppercase font-bold opacity-40 mb-2 tracking-widest">
+                            <span>Main Repository</span>
+                        </div>
+                        <h1 id="view-title" class="text-4xl font-black tracking-tight">Folder Dokumen</h1>
+                        <p class="opacity-50 text-sm font-medium mt-1">Kelola arsip pemasangan komponen secara dinamis.</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button id="back-btn" onclick="goBackToFolders()" class="hidden px-6 py-4 rounded-2xl bg-slate-800 border border-slate-700 font-bold flex items-center gap-3 transition-all hover:bg-slate-700">
+                            <i class="fas fa-arrow-left"></i> Kembali
+                        </button>
+                        <button id="add-folder-btn" onclick="toggleModal('add-folder-modal', true)" class="btn-primary px-8 py-4 rounded-2xl flex items-center justify-center gap-3 shadow-2xl">
+                            <i class="fas fa-folder-plus"></i> Folder Baru
+                        </button>
+                        <button id="add-item-btn" onclick="toggleModal('add-item-modal', true)" class="hidden btn-primary px-8 py-4 rounded-2xl flex items-center justify-center gap-3 shadow-2xl">
+                            <i class="fas fa-plus-circle"></i> Tambah Data
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FOLDER GRID (DYNAMIC) -->
+                <div id="folder-view" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                    <!-- Dynamic folders appear here -->
+                    <div class="col-span-full py-20 text-center opacity-30 italic" id="empty-folders-msg">
+                        <i class="fas fa-folder-open text-6xl mb-4 block"></i>
+                        Belum ada folder. Silahkan buat folder baru.
+                    </div>
+                </div>
+
+                <!-- ITEM LIST (DYNAMIC INSIDE FOLDER) -->
+                <div id="items-view" class="hidden space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-2 glass rounded-3xl overflow-hidden border border-slate-700">
+                            <div class="p-6 border-b border-slate-700 flex justify-between items-center bg-slate-800/40">
+                                <h3 class="font-bold text-lg flex items-center gap-3">
+                                    <i class="fas fa-list yellow-text"></i> Daftar Pemasangan
+                                </h3>
+                                <div class="relative w-48">
+                                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 opacity-40 text-xs text-yellow-500"></i>
+                                    <input type="text" id="search-input" onkeyup="renderItems()" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs outline-none focus:border-yellow-500 transition-all" placeholder="Cari data...">
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-slate-900/50 text-[10px] uppercase tracking-[0.2em] font-black opacity-50">
+                                        <tr>
+                                            <th class="px-6 py-5">Barang & Ref</th>
+                                            <th class="px-6 py-5">Position (F/S)</th>
+                                            <th class="px-6 py-5">Spec</th>
+                                            <th class="px-6 py-5 text-center">Preview</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="data-table-body" class="text-sm font-medium">
+                                        <!-- Table Rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="glass rounded-3xl p-6 border border-slate-700 h-fit">
+                            <h3 class="text-lg font-bold mb-6 flex items-center gap-3">
+                                <i class="fas fa-camera yellow-text"></i> Dokumentasi Terkini
+                            </h3>
+                            <div id="gallery-container" class="grid grid-cols-2 gap-3">
+                                <!-- Gallery Images -->
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+
+        <!-- MODAL: ADD FOLDER -->
+        <div id="add-folder-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 hidden p-4">
+            <div class="max-w-md w-full glass rounded-[2.5rem] p-8 border-t-8 border-yellow-500 shadow-2xl">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-black yellow-text uppercase italic">Buat Folder Baru</h2>
+                    <button onclick="toggleModal('add-folder-modal', false)" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-red-400"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="space-y-6">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black uppercase opacity-40 ml-1 tracking-widest">Nama Folder</label>
+                        <input type="text" id="folder-name-input" class="w-full px-5 py-4 rounded-2xl bg-slate-900 border border-slate-700 focus:border-yellow-400 outline-none" placeholder="Contoh: CN235-PK-XCY">
+                    </div>
+                    <button onclick="createFolder()" id="create-folder-btn" class="w-full btn-primary py-5 rounded-2xl font-black text-lg uppercase tracking-wider">
+                        Buat Folder Cloud
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: ADD ITEM -->
+        <div id="add-item-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 hidden p-4">
+            <div class="max-w-2xl w-full glass rounded-[2.5rem] shadow-2xl flex flex-col max-h-[95vh] overflow-hidden border-t-8 border-yellow-500">
+                <div class="p-8 border-b border-slate-700 flex justify-between items-center bg-slate-800/50">
+                    <div>
+                        <h2 class="text-2xl font-black yellow-text uppercase italic">Input Data Pemasangan</h2>
+                        <p class="text-[10px] opacity-40 font-bold uppercase tracking-widest mt-1">Simpan Detail Teknis ke Cloud Repository</p>
+                    </div>
+                    <button onclick="toggleModal('add-item-modal', false)" class="w-12 h-12 rounded-full bg-slate-700 flex items-center justify-center hover:bg-red-500 transition-all"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="p-8 overflow-y-auto space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-black uppercase opacity-40 ml-1">Nama Barang</label>
+                            <input type="text" id="form-name" class="w-full px-5 py-4 rounded-2xl bg-slate-900 border border-slate-700 focus:border-yellow-400 outline-none">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-black uppercase opacity-40 ml-1">Kategori</label>
+                            <select id="form-category" class="w-full px-5 py-4 rounded-2xl bg-slate-900 border border-slate-700 focus:border-yellow-400 outline-none">
+                                <option value="Electric">Electric</option>
+                                <option value="Avionic">Avionic</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-black uppercase opacity-40 ml-1">Tipe Pesawat</label>
+                            <select id="form-type" class="w-full px-5 py-4 rounded-2xl bg-slate-900 border border-slate-700 focus:border-yellow-400 outline-none">
+                                <option value="CN235">CN235</option>
+                                <option value="NC212">NC212</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-black uppercase opacity-40 ml-1">Ref Gambar Drawing</label>
+                            <input type="text" id="form-ref" class="w-full px-5 py-4 rounded-2xl bg-slate-900 border border-slate-700 focus:border-yellow-400 outline-none">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-black uppercase opacity-40 ml-1">Frame Location</label>
+                            <input type="text" id="form-frame" class="w-full px-5 py-4 rounded-2xl bg-slate-900 border border-slate-700 focus:border-yellow-400 outline-none">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-black uppercase opacity-40 ml-1">Stringer Location</label>
+                            <input type="text" id="form-stringer" class="w-full px-5 py-4 rounded-2xl bg-slate-900 border border-slate-700 focus:border-yellow-400 outline-none">
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black uppercase opacity-40 ml-1 tracking-widest">Unggah Foto Lapangan</label>
+                        <label class="flex flex-col items-center justify-center w-full h-44 border-2 border-slate-700 border-dashed rounded-[2rem] cursor-pointer bg-slate-900/50 hover:bg-slate-800 hover:border-yellow-500/50 transition-all group">
+                            <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                <i class="fas fa-cloud-arrow-up text-4xl mb-4 yellow-text group-hover:scale-110 transition-transform"></i>
+                                <p class="text-sm font-black uppercase tracking-tight">Klik untuk unggah</p>
+                            </div>
+                            <input type="file" id="form-photo" class="hidden" accept="image/*" onchange="previewImage(this)">
+                        </label>
+                        <div id="image-preview-container" class="mt-4 hidden relative">
+                            <img id="image-preview" src="#" class="w-full h-64 object-cover rounded-[2rem] border border-yellow-500 shadow-2xl">
+                            <button onclick="clearPreview()" class="absolute top-4 right-4 bg-red-600 w-10 h-10 rounded-full text-sm shadow-xl"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-8 border-t border-slate-700 flex justify-end gap-4 bg-slate-800/30">
+                    <button onclick="toggleModal('add-item-modal', false)" class="px-8 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest opacity-40 hover:opacity-100 transition-all">Cancel</button>
+                    <button onclick="saveItem()" id="save-item-btn" class="btn-primary px-12 py-4 rounded-2xl shadow-xl flex items-center gap-3">
+                        <span class="uppercase tracking-widest">Simpan ke Cloud</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: VIEWER -->
+        <div id="viewer-modal" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/98 hidden" onclick="this.classList.add('hidden')">
+            <div class="relative max-w-[95%] max-h-[90vh]">
+                <img id="full-image" src="" class="rounded-3xl shadow-2xl border-4 border-slate-800">
+                <div class="absolute bottom-6 left-1/2 -translate-x-1/2 glass px-10 py-3 rounded-full border border-yellow-500/30">
+                    <p id="image-caption" class="text-white text-lg font-black italic tracking-tight"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOAST -->
+        <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 glass px-8 py-5 rounded-3xl shadow-2xl transition-all translate-y-40 flex items-center gap-5 border-l-8 border-yellow-500 z-[100]">
+            <div class="yellow-bg p-3 rounded-2xl"><i class="fas fa-check text-slate-900"></i></div>
+            <span id="toast-msg" class="font-black uppercase tracking-widest text-sm">Berhasil!</span>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, query, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ebol-dynamic-repo';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const authToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        let currentUser = null;
+        let folders = [];
+        let allItems = [];
+        let activeFolderId = null;
+
+        const validUsers = { '260217': '260217', '170025': '170025', '120154': '120154' };
+
+        window.handleLogin = async () => {
+            const id = document.getElementById('login-id').value;
+            const pw = document.getElementById('login-pw').value;
+            const errorMsg = document.getElementById('login-error');
+
+            if (validUsers[id] && validUsers[id] === pw) {
+                errorMsg.classList.add('hidden');
+                try {
+                    if (authToken) await signInWithCustomToken(auth, authToken);
+                    else await signInAnonymously(auth);
+                    
+                    document.getElementById('login-screen').classList.add('hidden');
+                    document.getElementById('main-content').classList.remove('hidden');
+                    document.getElementById('user-display').innerText = `ID: ${id}`;
+                    currentUser = id;
+                    initCloudSync();
+                } catch (e) { console.error(e); }
+            } else { errorMsg.classList.remove('hidden'); }
+        };
+
+        window.handleLogout = () => { window.location.reload(); };
+
+        const initCloudSync = () => {
+            if (!auth.currentUser) return;
+
+            // Sync Folders
+            const qFolders = query(collection(db, 'artifacts', appId, 'public', 'data', 'folders'));
+            onSnapshot(qFolders, (snapshot) => {
+                folders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+                                    .sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+                renderFolders();
+            });
+
+            // Sync Items
+            const qItems = query(collection(db, 'artifacts', appId, 'public', 'data', 'installations'));
+            onSnapshot(qItems, (snapshot) => {
+                allItems = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                if (activeFolderId) renderItems();
+            });
+        };
+
+        window.createFolder = async () => {
+            const name = document.getElementById('folder-name-input').value.trim();
+            if (!name) return showToast("Nama folder wajib diisi!");
+
+            const btn = document.getElementById('create-folder-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<div class="loader mx-auto"></div>`;
+
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'folders'), {
+                    name, createdBy: currentUser, timestamp: serverTimestamp()
+                });
+                toggleModal('add-folder-modal', false);
+                document.getElementById('folder-name-input').value = "";
+                showToast("Folder Cloud Dibuat!");
+            } catch (e) { showToast("Gagal membuat folder!"); }
+            finally { 
+                btn.disabled = false;
+                btn.innerHTML = "Buat Folder Cloud";
+            }
+        };
+
+        window.renderFolders = () => {
+            const container = document.getElementById('folder-view');
+            const emptyMsg = document.getElementById('empty-folders-msg');
+
+            if (folders.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                container.innerHTML = "";
+                container.appendChild(emptyMsg);
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            container.innerHTML = folders.map(f => {
+                const count = allItems.filter(i => i.folderId === f.id).length;
+                return `
+                    <div onclick="openFolder('${f.id}', '${f.name}')" class="folder-card glass p-8 rounded-[2rem] flex flex-col items-center gap-4 text-center border-b-4 border-b-yellow-500/30">
+                        <div class="relative">
+                            <i class="fas fa-folder text-6xl yellow-text"></i>
+                            <span class="absolute -top-1 -right-1 bg-white text-slate-900 text-[10px] font-black px-2 py-1 rounded-lg border border-slate-900">${count}</span>
+                        </div>
+                        <h4 class="font-black text-sm uppercase tracking-tight truncate w-full">${f.name}</h4>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.openFolder = (id, name) => {
+            activeFolderId = id;
+            document.getElementById('folder-view').classList.add('hidden');
+            document.getElementById('items-view').classList.remove('hidden');
+            document.getElementById('add-folder-btn').classList.add('hidden');
+            document.getElementById('add-item-btn').classList.remove('hidden');
+            document.getElementById('back-btn').classList.remove('hidden');
+            document.getElementById('view-title').innerText = name;
+            document.getElementById('breadcrumb').innerHTML = `<span>Main Repo</span> <i class="fas fa-chevron-right text-[8px]"></i> <span class="yellow-text">${name}</span>`;
+            renderItems();
+        };
+
+        window.goBackToFolders = () => {
+            activeFolderId = null;
+            document.getElementById('folder-view').classList.remove('hidden');
+            document.getElementById('items-view').classList.add('hidden');
+            document.getElementById('add-folder-btn').classList.remove('hidden');
+            document.getElementById('add-item-btn').classList.add('hidden');
+            document.getElementById('back-btn').classList.add('hidden');
+            document.getElementById('view-title').innerText = "Folder Dokumen";
+            document.getElementById('breadcrumb').innerHTML = `<span>Main Repository</span>`;
+        };
+
+        window.renderItems = () => {
+            const table = document.getElementById('data-table-body');
+            const gallery = document.getElementById('gallery-container');
+            const search = document.getElementById('search-input').value.toLowerCase();
+
+            let data = allItems.filter(i => i.folderId === activeFolderId)
+                               .sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+
+            if (search) data = data.filter(i => i.name.toLowerCase().includes(search) || i.frame.includes(search));
+
+            table.innerHTML = data.map(item => `
+                <tr class="border-b border-slate-800/50 hover:bg-yellow-500/5 transition-all group">
+                    <td class="px-6 py-6">
+                        <div class="text-white font-black uppercase italic">${item.name}</div>
+                        <div class="text-[9px] opacity-40 font-bold tracking-[0.2em] mt-1">${item.reference || 'NO REFERENCE'}</div>
+                    </td>
+                    <td class="px-6 py-6">
+                        <div class="flex gap-2">
+                            <span class="bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700 text-[10px] font-bold">F: ${item.frame}</span>
+                            <span class="bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700 text-[10px] font-bold">S: ${item.stringer}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-6">
+                        <div class="flex flex-col">
+                            <span class="text-[10px] font-black uppercase text-yellow-500">${item.category}</span>
+                            <span class="text-[9px] opacity-40 font-bold">${item.type}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-6 text-center">
+                        <button onclick="openViewer('${item.photo || ''}', '${item.name}')" class="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center hover:bg-yellow-500 hover:text-slate-900 transition-all ${!item.photo ? 'opacity-10 cursor-not-allowed' : 'text-yellow-500 shadow-lg'}">
+                            <i class="fas fa-image"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            if (data.length === 0) table.innerHTML = `<tr><td colspan="4" class="p-20 text-center opacity-20 italic font-bold">Folder ini belum memiliki data.</td></tr>`;
+
+            const hasPhotos = data.filter(i => i.photo).slice(0, 8);
+            gallery.innerHTML = hasPhotos.map(i => `
+                <div class="relative group cursor-pointer overflow-hidden rounded-2xl border border-slate-700" onclick="openViewer('${i.photo}', '${i.name}')">
+                    <img src="${i.photo}" class="w-full h-24 object-cover group-hover:scale-110 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 to-transparent flex items-end p-2 opacity-0 group-hover:opacity-100 transition-all">
+                        <p class="text-[8px] font-black yellow-text uppercase italic">${i.name}</p>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.saveItem = async () => {
+            const btn = document.getElementById('save-item-btn');
+            const data = {
+                name: document.getElementById('form-name').value.trim(),
+                category: document.getElementById('form-category').value,
+                type: document.getElementById('form-type').value,
+                ref: document.getElementById('form-ref').value.trim(),
+                frame: document.getElementById('form-frame').value.trim(),
+                stringer: document.getElementById('form-stringer').value.trim(),
+                photoInput: document.getElementById('form-photo')
+            };
+
+            if (!data.name || !data.frame) return showToast("Lengkapi form wajib!");
+
+            btn.disabled = true;
+            btn.innerHTML = `<div class="loader mx-auto"></div>`;
+
+            let photoBase64 = null;
+            if (data.photoInput.files[0]) {
+                photoBase64 = await toBase64(data.photoInput.files[0]);
+            }
+
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'installations'), {
+                    name: data.name, category: data.category, type: data.type, reference: data.ref,
+                    frame: data.frame, stringer: data.stringer, photo: photoBase64,
+                    folderId: activeFolderId, createdBy: currentUser, timestamp: serverTimestamp()
+                });
+                showToast("Data Berhasil di Cloud!");
+                toggleModal('add-item-modal', false);
+                resetForm();
+            } catch (e) { showToast("Gagal menyimpan ke Cloud!"); }
+            finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span class="uppercase tracking-widest">Simpan ke Cloud</span>`;
+            }
+        };
+
+        window.toggleModal = (id, show) => document.getElementById(id).classList.toggle('hidden', !show);
+
+        window.previewImage = (input) => {
+            const container = document.getElementById('image-preview-container');
+            const preview = document.getElementById('image-preview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.src = e.target.result;
+                    container.classList.remove('hidden');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        };
+
+        window.clearPreview = () => {
+            document.getElementById('form-photo').value = "";
+            document.getElementById('image-preview-container').classList.add('hidden');
+        };
+
+        window.openViewer = (src, title) => {
+            if (!src) return;
+            document.getElementById('full-image').src = src;
+            document.getElementById('image-caption').innerText = title;
+            document.getElementById('viewer-modal').classList.remove('hidden');
+        };
+
+        window.showToast = (msg) => {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('translate-y-40');
+            setTimeout(() => toast.classList.add('translate-y-40'), 3000);
+        };
+
+        const resetForm = () => {
+            document.querySelectorAll('#add-item-modal input').forEach(i => i.value = "");
+            clearPreview();
+        };
+
+        const toBase64 = file => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = e => reject(e);
+        });
+
+    </script>
+</body>
+</html>
